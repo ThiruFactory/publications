@@ -9,16 +9,17 @@
   <ul id="file-list">Loading files...</ul>
 
   <script>
-    // Automatically detects username & repo from username.github.io/repo-name
     const hostParts = window.location.hostname.split('.');
     const pathParts = window.location.pathname.split('/').filter(Boolean);
     
     const owner = hostParts[0];
-    const repo = pathParts.length > 0 && pathParts[0] !== 'list.html' ? pathParts[0] : `${owner}.github.io`;
+    const repo = (pathParts.length > 0 && pathParts[0] !== 'list.html' && pathParts[0] !== 'list')
+      ? pathParts[0]
+      : `${owner}.github.io`;
 
     fetch(`https://github.com{owner}/${repo}/git/trees/HEAD?recursive=1`)
       .then(response => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status} (${owner}/${repo})`);
         return response.json();
       })
       .then(data => {
@@ -47,8 +48,7 @@
         });
       })
       .catch(error => {
-        document.getElementById('file-list').textContent = 
-          'Could not load file list. Make sure your GitHub repository is Public.';
+        document.getElementById('file-list').textContent = `Error: ${error.message}`;
       });
   </script>
 </body>
