@@ -313,7 +313,7 @@
 
     <footer>
       <span id="footer-stats">Scanning repository...</span>
-      <span>Thiruvarasarmurthy G · <a id="repo-link" href="https://www.thirufactory.com" target="_blank" rel="noopener noreferrer">View Source Repository</a></span>
+      <span>Thiruvarasarmurthy G · <a id="site-link" href="https://www.thirufactory.com" target="_blank" rel="noopener noreferrer">ThiruFactory</a></span>
     </footer>
   </div>
 
@@ -359,7 +359,7 @@
     const BLACKLIST = {
       folders: [
         "/(Root)",
-        "XXXX"
+        "Policies"
       ],
       files: [
         "index.html",
@@ -503,7 +503,8 @@
     const treeApiUrl = `https://${apiDomain}/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`;
     const latestCommitApiUrl = `https://${apiDomain}/repos/${owner}/${repo}/commits?per_page=1`;
 
-    document.getElementById('repo-link').href = `https://${webDomain}/${owner}/${repo}`;
+    //document.getElementById('repo-link').href = `https://${webDomain}/${owner}/${repo}`;
+    document.getElementById('site-link').href = `https://www.thirufactory.com`;
 
     function sortItems(items, mode) {
       return [...items].sort((a, b) => {
