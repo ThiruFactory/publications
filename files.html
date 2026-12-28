@@ -10,18 +10,18 @@
       --card: #ffffff;
       --border: #d0d7de;
       --text: #1f2328;
-      --muted: #57606a;
+      --muted: #656d76;
       --accent: #0969da;
       --hover: #f3f4f6;
       --btn-bg: #f6f8fa;
       --btn-hover: #eaeef2;
       --success: #1a7f37;
-      --size-bg: #e0f2fe;
-      --size-text: #0369a1;
-      --size-border: #bae6fd;
-      --date-bg: #f3e8ff;
-      --date-text: #6b21a8;
-      --date-border: #e9d5ff;
+      --size-bg: #ddf4ff;
+      --size-text: #0550ae;
+      --size-border: #80ccff;
+      --date-bg: #fbefff;
+      --date-text: #6639ba;
+      --date-border: #d8b9ff;
     }
     [data-theme="dark"] {
       --bg: #0d1117;
@@ -34,12 +34,12 @@
       --btn-bg: #21262d;
       --btn-hover: #30363d;
       --success: #3fb950;
-      --size-bg: rgba(14, 165, 233, 0.18);
-      --size-text: #7dd3fc;
-      --size-border: rgba(56, 189, 248, 0.35);
-      --date-bg: rgba(168, 85, 247, 0.18);
-      --date-text: #d8b4fe;
-      --date-border: rgba(192, 132, 252, 0.35);
+      --size-bg: rgba(56, 139, 253, 0.2);
+      --size-text: #79c0ff;
+      --size-border: rgba(56, 139, 253, 0.45);
+      --date-bg: rgba(163, 113, 247, 0.2);
+      --date-text: #d2a8ff;
+      --date-border: rgba(163, 113, 247, 0.45);
     }
     * { box-sizing: border-box; }
     body {
@@ -181,7 +181,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
-      padding: 0.6rem 0.9rem 0.6rem 1.4rem;
+      padding: 0.65rem 0.9rem 0.65rem 1.4rem;
     }
     li:hover { background: var(--hover); }
     .file-info {
@@ -203,28 +203,26 @@
     .meta-badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
+      gap: 0.45rem;
       align-items: center;
     }
     .meta-tag {
       font-size: 0.73rem;
       font-weight: 600;
-      color: var(--muted);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 0.08rem 0.5rem;
+      padding: 0.1rem 0.5rem;
       border-radius: 4px;
+      border: 1px solid var(--border);
     }
     .type-badge {
       letter-spacing: 0.02em;
     }
     .size-badge {
-      background: var(--size-bg);
+      background-color: var(--size-bg);
       color: var(--size-text);
       border-color: var(--size-border);
     }
     .date-badge {
-      background: var(--date-bg);
+      background-color: var(--date-bg);
       color: var(--date-text);
       border-color: var(--date-border);
     }
@@ -302,7 +300,6 @@
           <option value="name-asc">Name (A → Z)</option>
           <option value="name-desc">Name (Z → A)</option>
           <option value="type-asc">File Type</option>
-          <option value="newest">Newest First (Commit Date)</option>
           <option value="size-desc">Size (Largest First)</option>
         </select>
       </div>
@@ -321,13 +318,13 @@
   </div>
 
   <script>
+    // ==========================================
+    // 0. STATE & STATELESS THEME MANAGEMENT
+    // ==========================================
     let allFiles = [];
     let repoLastUpdated = null;
     let isCollapsedAll = false;
 
-    // ==========================================
-    // 0. STATELESS THEME MANAGEMENT (NO STORAGE)
-    // ==========================================
     const themeToggleBtn = document.getElementById('theme-toggle');
     const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
     let manualThemeOverride = false;
@@ -360,15 +357,14 @@
     // 1. BLACKLIST CONFIGURATION (Edit here)
     // ==========================================
     const BLACKLIST = {
-      // Folder paths to hide. Use "/(Root)" or "/" to hide root-level files.
       folders: [
         "/(Root)",
         "whitepapers/wp1/v1"
       ],
-      // Exact filenames to hide (case-insensitive)
       files: [
         "files.html",
         "files-v1.html",
+        "files-v2.html",
         "info.html",
         "infolist.html",
         "infolist-v1.html",
@@ -381,7 +377,6 @@
         "robots.txt",
         "readme.txt"
       ],
-      // Wildcard extensions to hide (case-insensitive)
       wildcards: [
         "*.txt",
         "*.exe"
@@ -517,7 +512,7 @@
     const apiDomain = ['api', 'github', 'com'].join('.');
     const webDomain = ['github', 'com'].join('.');
     const treeApiUrl = `https://${apiDomain}/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`;
-    const latestCommitUrl = `https://${apiDomain}/repos/${owner}/${repo}/commits?per_page=1`;
+    const latestCommitApiUrl = `https://${apiDomain}/repos/${owner}/${repo}/commits?per_page=1`;
 
     document.getElementById('repo-link').href = `https://${webDomain}/${owner}/${repo}`;
 
@@ -530,17 +525,15 @@
           return extCmp !== 0 ? extCmp : a.fileName.localeCompare(b.fileName);
         }
         if (mode === 'size-desc') return (b.size || 0) - (a.size || 0);
-        if (mode === 'newest') return a.fileName.localeCompare(b.fileName);
         return 0;
       });
     }
 
     function updateFooter(visibleCount, totalCount) {
       const footerStats = document.getElementById('footer-stats');
-      const updatedText = repoLastUpdated ? ` · Repo updated ${formatDate(repoLastUpdated)}` : '';
-      footerStats.textContent = (visibleCount === totalCount
+      footerStats.textContent = visibleCount === totalCount
         ? `Showing ${totalCount} public file${totalCount === 1 ? '' : 's'}`
-        : `Showing ${visibleCount} of ${totalCount} public files`) + updatedText;
+        : `Showing ${visibleCount} of ${totalCount} public files`;
     }
 
     function renderFiles() {
@@ -660,11 +653,10 @@
     }
 
     async function loadDirectory() {
-      const container = document.getElementById('directory');
       try {
         const [treeRes, commitRes] = await Promise.all([
           fetch(treeApiUrl),
-          fetch(latestCommitUrl).catch(() => null)
+          fetch(latestCommitApiUrl)
         ]);
 
         if (!treeRes.ok) {
@@ -672,7 +664,7 @@
             const resetHeader = treeRes.headers.get('x-ratelimit-reset');
             const resetTime = resetHeader
               ? new Date(parseInt(resetHeader, 10) * 1000).toLocaleTimeString()
-              : 'soon';
+              : 'within 1 hour';
             throw new Error(`GitHub API rate limit reached (60/hr). Resets at ${resetTime}.`);
           }
           throw new Error(`HTTP ${treeRes.status} (${owner}/${repo})`);
@@ -680,7 +672,7 @@
 
         const treeData = await treeRes.json();
 
-        if (commitRes && commitRes.ok) {
+        if (commitRes.ok) {
           const commits = await commitRes.json();
           repoLastUpdated = commits[0]?.commit?.committer?.date || null;
         }
@@ -702,6 +694,7 @@
 
         renderFiles();
       } catch (error) {
+        const container = document.getElementById('directory');
         container.className = 'status';
         container.textContent = `Error: ${error.message}`;
         document.getElementById('footer-stats').textContent = 'Unable to load repository stats';
