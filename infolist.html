@@ -1,5 +1,3 @@
----
----
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,18 +6,50 @@
 </head>
 <body>
   <h1>Available Files</h1>
-  <ul>
-    <!-- Static files (PDFs, images, raw HTML without front matter) -->
-    {% for file in site.static_files %}
-      <li><a href="{{ file.path | relative_url }}">{{ file.path }}</a></li>
-    {% endfor %}
+  <ul id="file-list">Loading files...</ul>
 
-    <!-- Jekyll pages (Markdown or HTML files with front matter) -->
-    {% for page in site.pages %}
-      {% if page.url != "/" and page.url != "/404.html" and page.url != "/list.html" and page.url != "/list" %}
-        <li><a href="{{ page.url | relative_url }}">{{ page.url }}</a></li>
-      {% endif %}
-    {% endfor %}
-  </ul>
+  <script>
+    // Automatically detects username & repo from username.github.io/repo-name
+    const hostParts = window.location.hostname.split('.');
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    
+    const owner = hostParts[0];
+    const repo = pathParts.length > 0 && pathParts[0] !== 'list.html' ? pathParts[0] : `${owner}.github.io`;
+
+    fetch(`https://github.com{owner}/${repo}/git/trees/HEAD?recursive=1`)
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then(data => {
+        const list = document.getElementById('file-list');
+        list.innerHTML = '';
+
+        const files = data.tree.filter(item => 
+          item.type === 'blob' && 
+          item.path !== 'list.html' && 
+          item.path !== '404.html' &&
+          !item.path.startsWith('.')
+        );
+
+        if (files.length === 0) {
+          list.textContent = 'No files found.';
+          return;
+        }
+
+        files.forEach(file => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = `./${file.path}`;
+          a.textContent = file.path;
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+      })
+      .catch(error => {
+        document.getElementById('file-list').textContent = 
+          'Could not load file list. Make sure your GitHub repository is Public.';
+      });
+  </script>
 </body>
 </html>
