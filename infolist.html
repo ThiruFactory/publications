@@ -17,9 +17,13 @@
       ? pathParts[0]
       : `${owner}.github.io`;
 
-    fetch(`https://github.com{owner}/${repo}/git/trees/HEAD?recursive=1`)
+    // IMPORTANT: Make sure the domain starts with https://github.com
+    const domain = ['api', 'github', 'com'].join('.');
+    const apiUrl = `https://${domain}/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`;
+
+    fetch(apiUrl)
       .then(response => {
-        if (!response.ok) throw new Error(`HTTP ${response.status} for ${owner}/${repo}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status} (${owner}/${repo})`);
         return response.json();
       })
       .then(data => {
