@@ -1,0 +1,25 @@
+---
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Site Files</title>
+</head>
+<body>
+  <h1>Available Files</h1>
+  <ul>
+    <!-- Static files (PDFs, images, raw HTML without front matter) -->
+    {% for file in site.static_files %}
+      <li><a href="{{ file.path | relative_url }}">{{ file.path }}</a></li>
+    {% endfor %}
+
+    <!-- Jekyll pages (Markdown or HTML files with front matter) -->
+    {% for page in site.pages %}
+      {% if page.url != "/" and page.url != "/404.html" and page.url != "/list.html" and page.url != "/list" %}
+        <li><a href="{{ page.url | relative_url }}">{{ page.url }}</a></li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</body>
+</html>
