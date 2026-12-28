@@ -300,7 +300,7 @@
 
   <script>
     // ==========================================
-    // 0. SHARED STATE & STATELESS THEME MANAGEMENT
+    // 0. SHARED STATE & STATELESS THEME
     // ==========================================
     let allFiles = [];
     const dateCache = {};
@@ -320,17 +320,14 @@
       }
     }
 
-    // Auto-detect OS/browser theme on every page load/refresh
     applyTheme(systemDarkQuery.matches ? 'dark' : 'light');
 
-    // Sync if OS theme changes while page is open (unless manually toggled)
     systemDarkQuery.addEventListener('change', e => {
       if (!manualThemeOverride) {
         applyTheme(e.matches ? 'dark' : 'light');
       }
     });
 
-    // Manual toggle for current session only (no cookies / localStorage)
     themeToggleBtn.addEventListener('click', () => {
       manualThemeOverride = true;
       const current = document.documentElement.getAttribute('data-theme');
@@ -349,9 +346,16 @@
       // Exact filenames to hide (case-insensitive)
       files: [
         "files.html",
+        "files-v1.html",
         "info.html",
+        "infolist.html",
+        "infolist-v1.html",
+        "infolist-v2.html",
+        "infolist-v3.html",
         "list.html",
         "404.html",
+        "index.html",
+        "test.html",
         "robots.txt",
         "readme.txt"
       ],
@@ -373,7 +377,6 @@
       const folderPath = isRoot ? '/(Root)' : fullPath.substring(0, lastSlash);
       const fileName = (isRoot ? fullPath : fullPath.substring(lastSlash + 1)).toLowerCase();
 
-      // Folder blacklist
       const folderBlocked = BLACKLIST.folders.some(blocked => {
         const clean = blocked.trim().replace(/^\/+|\/+$/g, '');
         if (clean === '' || clean.toLowerCase() === '(root)') {
@@ -383,12 +386,10 @@
       });
       if (folderBlocked) return true;
 
-      // Exact filename blacklist
       if (BLACKLIST.files.some(f => f.toLowerCase() === fileName)) {
         return true;
       }
 
-      // Wildcard extension blacklist (*.ext)
       const wildcardBlocked = BLACKLIST.wildcards.some(pattern => {
         const p = pattern.toLowerCase().trim();
         if (p.startsWith('*')) {
@@ -418,34 +419,33 @@
       return idx === -1 ? 'FILE' : fileName.substring(idx + 1).toUpperCase();
     }
 
-    // Distinct, accessible colors per file type (adapts to light/dark theme)
     const TYPE_COLOR_MAP = {
-      PDF:  { hue: 0 },     // Red
-      DOC:  { hue: 215 },   // Blue
-      DOCX: { hue: 215 },   // Blue
-      XLS:  { hue: 140 },   // Green
-      XLSX: { hue: 140 },   // Green
-      CSV:  { hue: 155 },   // Emerald
-      PPT:  { hue: 22 },    // Orange
-      PPTX: { hue: 22 },    // Orange
-      MD:   { hue: 265 },   // Purple
-      HTML: { hue: 14 },    // Deep Orange
-      CSS:  { hue: 200 },   // Sky Blue
-      JS:   { hue: 45 },    // Amber/Gold
-      TS:   { hue: 205 },   // TypeScript Blue
-      JSON: { hue: 38 },    // Warm Yellow
-      XML:  { hue: 185 },   // Teal
-      PNG:  { hue: 315 },   // Magenta/Pink
-      JPG:  { hue: 330 },   // Rose
-      JPEG: { hue: 330 },   // Rose
-      SVG:  { hue: 290 },   // Violet
-      GIF:  { hue: 280 },   // Orchid
-      WEBP: { hue: 320 },   // Pink
-      ZIP:  { hue: 32 },    // Brown/Amber
+      PDF:  { hue: 0 },
+      DOC:  { hue: 215 },
+      DOCX: { hue: 215 },
+      XLS:  { hue: 140 },
+      XLSX: { hue: 140 },
+      CSV:  { hue: 155 },
+      PPT:  { hue: 22 },
+      PPTX: { hue: 22 },
+      MD:   { hue: 265 },
+      HTML: { hue: 14 },
+      CSS:  { hue: 200 },
+      JS:   { hue: 45 },
+      TS:   { hue: 205 },
+      JSON: { hue: 38 },
+      XML:  { hue: 185 },
+      PNG:  { hue: 315 },
+      JPG:  { hue: 330 },
+      JPEG: { hue: 330 },
+      SVG:  { hue: 290 },
+      GIF:  { hue: 280 },
+      WEBP: { hue: 320 },
+      ZIP:  { hue: 32 },
       TAR:  { hue: 32 },
       GZ:   { hue: 32 },
-      MP4:  { hue: 245 },   // Indigo
-      MP3:  { hue: 175 }    // Cyan-Teal
+      MP4:  { hue: 245 },
+      MP3:  { hue: 175 }
     };
 
     function getTypeBadgeStyle(ext) {
@@ -454,7 +454,6 @@
       if (TYPE_COLOR_MAP[ext]) {
         hue = TYPE_COLOR_MAP[ext].hue;
       } else {
-        // Deterministic hue fallback for any other file extension
         let hash = 0;
         for (let i = 0; i < ext.length; i++) {
           hash = ext.charCodeAt(i) + ((hash << 5) - hash);
@@ -483,7 +482,7 @@
     }
 
     // ==========================================
-    // 4. GITHUB API & RENDERING
+    // 4. GITHUB API & RENDERING (RATE-LIMIT SAFE)
     // ==========================================
     const hostParts = window.location.hostname.split('.');
     const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -496,7 +495,7 @@
     const apiDomain = ['api', 'github', 'com'].join('.');
     const webDomain = ['github', 'com'].join('.');
     const treeApiUrl = `https://${apiDomain}/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`;
-    const commitsApiUrl = `https://${apiDomain}/repos/${owner}/${repo}/commits?per_page=100`;
+    const commitsApiUrl = `https://${apiDomain}/repos/${owner}/${repo}/commits?per_page=1`;
 
     document.getElementById('repo-link').href = `https://${webDomain}/${owner}/${repo}`;
 
@@ -570,7 +569,6 @@
           const fileInfo = document.createElement('div');
           fileInfo.className = 'file-info';
 
-          // Non-clickable, natively selectable filename text
           const nameSpan = document.createElement('span');
           nameSpan.className = 'file-name';
           nameSpan.textContent = `📄 ${item.fileName}`;
@@ -578,7 +576,6 @@
           const metaBadges = document.createElement('div');
           metaBadges.className = 'meta-badges';
 
-          // Multicolor file-type badge
           const extTag = document.createElement('span');
           extTag.className = 'meta-tag type-badge';
           extTag.textContent = item.ext;
@@ -595,12 +592,12 @@
             metaBadges.appendChild(sizeTag);
           }
 
-          const dateTag = document.createElement('span');
-          dateTag.className = 'meta-tag';
-          dateTag.textContent = item.lastUpdated
-            ? `Updated ${formatDate(item.lastUpdated)}`
-            : 'Updated —';
-          metaBadges.appendChild(dateTag);
+          if (item.lastUpdated) {
+            const dateTag = document.createElement('span');
+            dateTag.className = 'meta-tag';
+            dateTag.textContent = `Updated ${formatDate(item.lastUpdated)}`;
+            metaBadges.appendChild(dateTag);
+          }
 
           fileInfo.appendChild(nameSpan);
           fileInfo.appendChild(metaBadges);
@@ -643,47 +640,32 @@
       });
     }
 
-    async function hydrateCommitDates() {
-      const latestRepoCommit = await fetch(commitsApiUrl)
-        .then(r => r.ok ? r.json() : [])
-        .catch(() => []);
-
-      const fallbackDate = latestRepoCommit[0]?.commit?.committer?.date || null;
-
-      const batch = allFiles.slice(0, 25);
-      await Promise.all(batch.map(async item => {
-        if (dateCache[item.fullPath]) {
-          item.lastUpdated = dateCache[item.fullPath];
-          return;
+    // Uses only 1 extra API call total (instead of 25 parallel calls) to avoid GitHub's 60 req/hr rate limit
+    async function hydrateRepoDate() {
+      try {
+        const res = await fetch(commitsApiUrl);
+        if (!res.ok) return;
+        const commits = await res.json();
+        const latestDate = commits[0]?.commit?.committer?.date || null;
+        if (latestDate) {
+          allFiles.forEach(item => { item.lastUpdated = latestDate; });
+          renderFiles();
         }
-        try {
-          const url = `https://${apiDomain}/repos/${owner}/${repo}/commits?path=${encodeURIComponent(item.fullPath)}&per_page=1`;
-          const res = await fetch(url);
-          if (res.ok) {
-            const commits = await res.json();
-            const commitDate = commits[0]?.commit?.committer?.date || fallbackDate;
-            dateCache[item.fullPath] = commitDate;
-            item.lastUpdated = commitDate;
-          } else {
-            item.lastUpdated = fallbackDate;
-          }
-        } catch {
-          item.lastUpdated = fallbackDate;
-        }
-      }));
-
-      allFiles.forEach(item => {
-        if (!item.lastUpdated && fallbackDate) {
-          item.lastUpdated = fallbackDate;
-        }
-      });
-
-      renderFiles();
+      } catch {
+        // Silently ignore if rate-limited; file list still works
+      }
     }
 
     fetch(treeApiUrl)
-      .then(response => {
-        if (!response.ok) throw new Error(`HTTP ${response.status} (${owner}/${repo})`);
+      .then(async response => {
+        if (!response.ok) {
+          const resetHeader = response.headers.get('x-ratelimit-reset');
+          if (response.status === 403 && resetHeader) {
+            const resetTime = new Date(parseInt(resetHeader, 10) * 1000).toLocaleTimeString();
+            throw new Error(`GitHub API rate limit reached (60/hr). Resets at ${resetTime}.`);
+          }
+          throw new Error(`HTTP ${response.status} (${owner}/${repo})`);
+        }
         return response.json();
       })
       .then(data => {
@@ -704,7 +686,7 @@
           });
 
         renderFiles();
-        hydrateCommitDates();
+        hydrateRepoDate();
       })
       .catch(error => {
         const container = document.getElementById('directory');
