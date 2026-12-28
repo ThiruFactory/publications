@@ -24,7 +24,7 @@
       --text: #e6edf3;
       --muted: #8b949e;
       --accent: #58a6ff;
-      --hover: #21262d;
+      --hover: #1f242c;
       --btn-bg: #21262d;
       --btn-hover: #30363d;
       --success: #3fb950;
@@ -37,7 +37,7 @@
       margin: 0;
       padding: 2rem 1rem;
       line-height: 1.5;
-      transition: background 0.15s, color 0.15s;
+      transition: background-color 0.2s, color 0.2s;
     }
     .container {
       max-width: 920px;
@@ -47,6 +47,7 @@
       border-radius: 8px;
       padding: 1.5rem;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      transition: background-color 0.2s, border-color 0.2s;
     }
     header {
       display: flex;
@@ -83,10 +84,7 @@
       background: var(--card);
       color: var(--text);
     }
-    #search::placeholder {
-      color: var(--muted);
-    }
-    #search:focus, select:focus, .theme-btn:focus {
+    #search:focus, select:focus {
       outline: 2px solid var(--accent);
       border-color: transparent;
     }
@@ -106,9 +104,7 @@
       flex-shrink: 0;
       transition: background 0.15s;
     }
-    .theme-btn:hover {
-      background: var(--btn-hover);
-    }
+    .theme-btn:hover { background: var(--btn-hover); }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -179,18 +175,19 @@
     .file-info {
       display: flex;
       flex-direction: column;
-      gap: 0.2rem;
+      gap: 0.25rem;
       flex: 1;
       min-width: 0;
     }
-    .file-link {
-      color: var(--accent);
-      text-decoration: none;
+    .file-name {
+      color: var(--text);
       font-size: 0.95rem;
       font-weight: 500;
       word-break: break-all;
+      user-select: text;
+      -webkit-user-select: text;
+      cursor: text;
     }
-    .file-link:hover { text-decoration: underline; }
     .meta-badges {
       display: flex;
       flex-wrap: wrap;
@@ -204,6 +201,10 @@
       border: 1px solid var(--border);
       padding: 0.05rem 0.45rem;
       border-radius: 4px;
+    }
+    .type-badge {
+      font-weight: 600;
+      letter-spacing: 0.02em;
     }
     .actions {
       display: flex;
@@ -299,32 +300,35 @@
 
   <script>
     // ==========================================
-    // 0. STATELESS THEME HANDLING (NO STORAGE)
+    // 0. STATELESS THEME MANAGEMENT (NO STORAGE)
     // ==========================================
     const themeToggleBtn = document.getElementById('theme-toggle');
     const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    let manualOverride = false;
+    let manualThemeOverride = false;
 
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
-      const isDark = theme === 'dark';
-      themeToggleBtn.textContent = isDark ? '☀️' : '🌙';
-      themeToggleBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-      themeToggleBtn.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      themeToggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      themeToggleBtn.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      themeToggleBtn.setAttribute('aria-label', themeToggleBtn.title);
+      if (typeof allFiles !== 'undefined' && allFiles.length > 0) {
+        renderFiles();
+      }
     }
 
-    // Auto-detect OS/Browser preference on every page load
+    // Auto-detect OS/browser theme on every page load/refresh
     applyTheme(systemDarkQuery.matches ? 'dark' : 'light');
 
-    // Follow live OS theme changes unless user has manually toggled during this session
+    // Sync if OS theme changes while page is open (unless manually toggled)
     systemDarkQuery.addEventListener('change', e => {
-      if (!manualOverride) {
+      if (!manualThemeOverride) {
         applyTheme(e.matches ? 'dark' : 'light');
       }
     });
 
+    // Manual toggle for current session only (no cookies / localStorage)
     themeToggleBtn.addEventListener('click', () => {
-      manualOverride = true;
+      manualThemeOverride = true;
       const current = document.documentElement.getAttribute('data-theme');
       applyTheme(current === 'dark' ? 'light' : 'dark');
     });
@@ -394,7 +398,7 @@
     }
 
     // ==========================================
-    // 3. HELPERS (SIZE, EXTENSION, DATES)
+    // 3. HELPERS (SIZE, EXTENSION, COLORS, DATES)
     // ==========================================
     function formatBytes(bytes) {
       if (bytes === undefined || bytes === null) return '';
@@ -408,6 +412,64 @@
     function getExtension(fileName) {
       const idx = fileName.lastIndexOf('.');
       return idx === -1 ? 'FILE' : fileName.substring(idx + 1).toUpperCase();
+    }
+
+    // Distinct, accessible colors per file type (adapts to light/dark theme)
+    const TYPE_COLOR_MAP = {
+      PDF:  { hue: 0 },     // Red
+      DOC:  { hue: 215 },   // Blue
+      DOCX: { hue: 215 },   // Blue
+      XLS:  { hue: 140 },   // Green
+      XLSX: { hue: 140 },   // Green
+      CSV:  { hue: 155 },   // Emerald
+      PPT:  { hue: 22 },    // Orange
+      PPTX: { hue: 22 },    // Orange
+      MD:   { hue: 265 },   // Purple
+      HTML: { hue: 14 },    // Deep Orange
+      CSS:  { hue: 200 },   // Sky Blue
+      JS:   { hue: 45 },    // Amber/Gold
+      TS:   { hue: 205 },   // TypeScript Blue
+      JSON: { hue: 38 },    // Warm Yellow
+      XML:  { hue: 185 },   // Teal
+      PNG:  { hue: 315 },   // Magenta/Pink
+      JPG:  { hue: 330 },   // Rose
+      JPEG: { hue: 330 },   // Rose
+      SVG:  { hue: 290 },   // Violet
+      GIF:  { hue: 280 },   // Orchid
+      WEBP: { hue: 320 },   // Pink
+      ZIP:  { hue: 32 },    // Brown/Amber
+      TAR:  { hue: 32 },
+      GZ:   { hue: 32 },
+      MP4:  { hue: 245 },   // Indigo
+      MP3:  { hue: 175 }    // Cyan-Teal
+    };
+
+    function getTypeBadgeStyle(ext) {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      let hue;
+      if (TYPE_COLOR_MAP[ext]) {
+        hue = TYPE_COLOR_MAP[ext].hue;
+      } else {
+        // Deterministic hue fallback for any other file extension
+        let hash = 0;
+        for (let i = 0; i < ext.length; i++) {
+          hash = ext.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        hue = Math.abs(hash) % 360;
+      }
+
+      if (isDark) {
+        return {
+          backgroundColor: `hsla(${hue}, 65%, 45%, 0.22)`,
+          color: `hsl(${hue}, 85%, 76%)`,
+          borderColor: `hsla(${hue}, 65%, 55%, 0.45)`
+        };
+      }
+      return {
+        backgroundColor: `hsl(${hue}, 85%, 94%)`,
+        color: `hsl(${hue}, 72%, 30%)`,
+        borderColor: `hsl(${hue}, 70%, 82%)`
+      };
     }
 
     function formatDate(isoString) {
@@ -508,17 +570,22 @@
           const fileInfo = document.createElement('div');
           fileInfo.className = 'file-info';
 
-          const a = document.createElement('a');
-          a.className = 'file-link';
-          a.href = `./${item.fullPath}`;
-          a.textContent = `📄 ${item.fileName}`;
+          // Non-clickable, natively selectable filename text
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'file-name';
+          nameSpan.textContent = `📄 ${item.fileName}`;
 
           const metaBadges = document.createElement('div');
           metaBadges.className = 'meta-badges';
 
+          // Multicolor file-type badge
           const extTag = document.createElement('span');
-          extTag.className = 'meta-tag';
+          extTag.className = 'meta-tag type-badge';
           extTag.textContent = item.ext;
+          const badgeColors = getTypeBadgeStyle(item.ext);
+          extTag.style.backgroundColor = badgeColors.backgroundColor;
+          extTag.style.color = badgeColors.color;
+          extTag.style.borderColor = badgeColors.borderColor;
           metaBadges.appendChild(extTag);
 
           if (item.size !== undefined) {
@@ -535,7 +602,7 @@
             : 'Updated —';
           metaBadges.appendChild(dateTag);
 
-          fileInfo.appendChild(a);
+          fileInfo.appendChild(nameSpan);
           fileInfo.appendChild(metaBadges);
 
           const actions = document.createElement('div');
