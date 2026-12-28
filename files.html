@@ -300,8 +300,12 @@
 
   <script>
     // ==========================================
-    // 0. STATELESS THEME MANAGEMENT (NO STORAGE)
+    // 0. SHARED STATE & STATELESS THEME MANAGEMENT
     // ==========================================
+    let allFiles = [];
+    const dateCache = {};
+    let isCollapsedAll = false;
+
     const themeToggleBtn = document.getElementById('theme-toggle');
     const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
     let manualThemeOverride = false;
@@ -311,7 +315,7 @@
       themeToggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
       themeToggleBtn.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
       themeToggleBtn.setAttribute('aria-label', themeToggleBtn.title);
-      if (typeof allFiles !== 'undefined' && allFiles.length > 0) {
+      if (allFiles.length > 0) {
         renderFiles();
       }
     }
@@ -495,10 +499,6 @@
     const commitsApiUrl = `https://${apiDomain}/repos/${owner}/${repo}/commits?per_page=100`;
 
     document.getElementById('repo-link').href = `https://${webDomain}/${owner}/${repo}`;
-
-    let allFiles = [];
-    const dateCache = {};
-    let isCollapsedAll = false;
 
     function sortItems(items, mode) {
       return [...items].sort((a, b) => {
