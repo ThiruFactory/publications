@@ -19,7 +19,7 @@
 
     fetch(`https://github.com{owner}/${repo}/git/trees/HEAD?recursive=1`)
       .then(response => {
-        if (!response.ok) throw new Error(`HTTP ${response.status} (${owner}/${repo})`);
+        if (!response.ok) throw new Error(`HTTP ${response.status} for ${owner}/${repo}`);
         return response.json();
       })
       .then(data => {
