@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,6 +24,7 @@
       --date-text: #6639ba;
       --date-border: #d8b9ff;
     }
+
     [data-theme="dark"] {
       --bg: #0d1117;
       --card: #161b22;
@@ -41,7 +43,11 @@
       --date-text: #d2a8ff;
       --date-border: rgba(163, 113, 247, 0.45);
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
@@ -51,6 +57,7 @@
       line-height: 1.5;
       transition: background-color 0.2s, color 0.2s;
     }
+
     .container {
       max-width: 920px;
       margin: 0 auto;
@@ -61,6 +68,7 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
       transition: background-color 0.2s, border-color 0.2s;
     }
+
     header {
       display: flex;
       flex-wrap: wrap;
@@ -71,21 +79,25 @@
       padding-bottom: 1rem;
       border-bottom: 1px solid var(--border);
     }
+
     .title-group h1 {
       margin: 0;
       font-size: 1.35rem;
     }
+
     .subtitle {
       margin: 0.25rem 0 0;
       font-size: 0.9rem;
       color: var(--muted);
     }
+
     .header-controls {
       display: flex;
       align-items: center;
       gap: 0.5rem;
       max-width: 100%;
     }
+
     #search {
       padding: 0.45rem 0.75rem;
       border: 1px solid var(--border);
@@ -96,10 +108,13 @@
       background: var(--card);
       color: var(--text);
     }
-    #search:focus, select:focus {
+
+    #search:focus,
+    select:focus {
       outline: 2px solid var(--accent);
       border-color: transparent;
     }
+
     .theme-btn {
       display: inline-flex;
       align-items: center;
@@ -116,7 +131,11 @@
       flex-shrink: 0;
       transition: background 0.15s;
     }
-    .theme-btn:hover { background: var(--btn-hover); }
+
+    .theme-btn:hover {
+      background: var(--btn-hover);
+    }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -129,12 +148,15 @@
       border: 1px solid var(--border);
       border-radius: 6px;
     }
-    .toolbar-left, .toolbar-right {
+
+    .toolbar-left,
+    .toolbar-right {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem;
     }
+
     select {
       padding: 0.4rem 0.6rem;
       border: 1px solid var(--border);
@@ -144,12 +166,14 @@
       color: var(--text);
       cursor: pointer;
     }
+
     details {
       border: 1px solid var(--border);
       border-radius: 6px;
       margin-bottom: 0.75rem;
       overflow: hidden;
     }
+
     summary {
       background: var(--bg);
       padding: 0.6rem 0.9rem;
@@ -160,7 +184,11 @@
       justify-content: space-between;
       align-items: center;
     }
-    summary:hover { background: var(--hover); }
+
+    summary:hover {
+      background: var(--hover);
+    }
+
     .badge {
       font-size: 0.75rem;
       font-weight: 500;
@@ -170,11 +198,13 @@
       padding: 0.1rem 0.55rem;
       border-radius: 999px;
     }
+
     ul {
       list-style: none;
       margin: 0;
       padding: 0;
     }
+
     li {
       border-top: 1px solid var(--border);
       display: flex;
@@ -183,7 +213,11 @@
       gap: 0.75rem;
       padding: 0.65rem 0.9rem 0.65rem 1.4rem;
     }
-    li:hover { background: var(--hover); }
+
+    li:hover {
+      background: var(--hover);
+    }
+
     .file-info {
       display: flex;
       flex-direction: column;
@@ -191,6 +225,7 @@
       flex: 1;
       min-width: 0;
     }
+
     .file-name {
       color: var(--accent);
       font-size: 0.96rem;
@@ -200,12 +235,14 @@
       -webkit-user-select: text;
       cursor: text;
     }
+
     .meta-badges {
       display: flex;
       flex-wrap: wrap;
       gap: 0.45rem;
       align-items: center;
     }
+
     .meta-tag {
       font-size: 0.73rem;
       font-weight: 600;
@@ -213,24 +250,29 @@
       border-radius: 4px;
       border: 1px solid var(--border);
     }
+
     .type-badge {
       letter-spacing: 0.02em;
     }
+
     .size-badge {
       background-color: var(--size-bg);
       color: var(--size-text);
       border-color: var(--size-border);
     }
+
     .date-badge {
       background-color: var(--date-bg);
       color: var(--date-text);
       border-color: var(--date-border);
     }
+
     .actions {
       display: flex;
       gap: 0.4rem;
       flex-shrink: 0;
     }
+
     .btn {
       font-size: 0.8rem;
       font-weight: 500;
@@ -243,16 +285,22 @@
       cursor: pointer;
       transition: background 0.15s;
     }
-    .btn:hover { background: var(--btn-hover); }
+
+    .btn:hover {
+      background: var(--btn-hover);
+    }
+
     .btn.copied {
       color: var(--success);
       border-color: var(--success);
     }
+
     .status {
       color: var(--muted);
       padding: 1.5rem 0;
       text-align: center;
     }
+
     footer {
       margin-top: 1.5rem;
       padding-top: 1rem;
@@ -265,21 +313,39 @@
       font-size: 0.82rem;
       color: var(--muted);
     }
+
     footer a {
       color: var(--accent);
       text-decoration: none;
     }
+
     footer a:hover {
       text-decoration: underline;
     }
+
     @media (max-width: 600px) {
-      li { flex-direction: column; align-items: flex-start; }
-      .actions { align-self: flex-end; }
-      .toolbar { flex-direction: column; align-items: stretch; }
-      .toolbar-left, .toolbar-right { justify-content: space-between; }
+      li {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .actions {
+        align-self: flex-end;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toolbar-left,
+      .toolbar-right {
+        justify-content: space-between;
+      }
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <header>
@@ -289,7 +355,8 @@
       </div>
       <div class="header-controls">
         <input type="search" id="search" placeholder="Filter files..." aria-label="Filter files">
-        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle color theme" title="Toggle color theme">🌙</button>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle color theme"
+          title="Toggle color theme">🌙</button>
       </div>
     </header>
 
@@ -313,7 +380,8 @@
 
     <footer>
       <span id="footer-stats">Scanning repository...</span>
-      <span>Thiruvarasamurthy G · <a id="site-link" href="https://www.thirufactory.com" target="_blank" rel="noopener noreferrer">Visit ThiruFactory</a></span>
+      <span>Thiruvarasamurthy G · <a id="site-link" href="https://www.thirufactory.com" target="_blank"
+          rel="noopener noreferrer">Visit ThiruFactory</a></span>
     </footer>
   </div>
 
@@ -359,8 +427,8 @@
     const BLACKLIST = {
       folders: [
         "/(Root)",
-        "Policies",
-	"help"
+        "policies",
+        "help"
       ],
       files: [
         "index.html",
@@ -427,32 +495,32 @@
     }
 
     const TYPE_COLOR_MAP = {
-      PDF:  { hue: 0 },
-      DOC:  { hue: 215 },
-      DOCX: { hue: 215 },
-      XLS:  { hue: 140 },
-      XLSX: { hue: 140 },
-      CSV:  { hue: 155 },
-      PPT:  { hue: 22 },
-      PPTX: { hue: 22 },
-      MD:   { hue: 265 },
-      HTML: { hue: 14 },
-      CSS:  { hue: 200 },
-      JS:   { hue: 45 },
-      TS:   { hue: 205 },
-      JSON: { hue: 38 },
-      XML:  { hue: 185 },
-      PNG:  { hue: 315 },
-      JPG:  { hue: 330 },
-      JPEG: { hue: 330 },
-      SVG:  { hue: 290 },
-      GIF:  { hue: 280 },
-      WEBP: { hue: 320 },
-      ZIP:  { hue: 32 },
-      TAR:  { hue: 32 },
-      GZ:   { hue: 32 },
-      MP4:  { hue: 245 },
-      MP3:  { hue: 175 }
+      PDF: {hue: 0},
+      DOC: {hue: 215},
+      DOCX: {hue: 215},
+      XLS: {hue: 140},
+      XLSX: {hue: 140},
+      CSV: {hue: 155},
+      PPT: {hue: 22},
+      PPTX: {hue: 22},
+      MD: {hue: 265},
+      HTML: {hue: 14},
+      CSS: {hue: 200},
+      JS: {hue: 45},
+      TS: {hue: 205},
+      JSON: {hue: 38},
+      XML: {hue: 185},
+      PNG: {hue: 315},
+      JPG: {hue: 330},
+      JPEG: {hue: 330},
+      SVG: {hue: 290},
+      GIF: {hue: 280},
+      WEBP: {hue: 320},
+      ZIP: {hue: 32},
+      TAR: {hue: 32},
+      GZ: {hue: 32},
+      MP4: {hue: 245},
+      MP3: {hue: 175}
     };
 
     function getTypeBadgeStyle(ext) {
@@ -485,7 +553,7 @@
     function formatDate(isoString) {
       if (!isoString) return null;
       const d = new Date(isoString);
-      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+      return d.toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'});
     }
 
     // ==========================================
@@ -708,4 +776,5 @@
     });
   </script>
 </body>
+
 </html>
